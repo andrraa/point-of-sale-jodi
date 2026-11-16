@@ -62,7 +62,7 @@ Route::middleware('auth')->group(function () {
 
         Route::controller(StockTakenController::class)->group(function () {
             Route::get('stock/taken', 'index')->name('stock.taken');
-            Route::post('stock/taken', 'store');
+            Route::post('stock/taken', 'store')->name('stock.taken.store');
             Route::post('stock/taken/report', 'report')->name('stock.taken.report');
         });
 

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Category;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StockTakenReportRequest extends FormRequest
 {
@@ -15,16 +17,18 @@ class StockTakenReportRequest extends FormRequest
     {
         return [
             'stock_category' => [
-                'required'
+                'required',
+                Rule::in(Category::getItemCategories()->keys()->prepend('all')->all()),
             ],
             'start_date' => [
                 'required',
-                'date'
+                'date',
             ],
             'end_date' => [
                 'required',
-                'after_or_equal:start_date'
-            ]
+                'date',
+                'after_or_equal:start_date',
+            ],
         ];
     }
 }

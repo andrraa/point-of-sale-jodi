@@ -14,11 +14,11 @@
                 <label for="stock_taken_stock_id" class="block text-sm font-medium text-slate-700 mb-1.5">
                     Barang <span class="text-red-500">*</span>
                 </label>
-                <select name="stock_taken_stock_id" id="stock_taken_stock_id"
-                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none">
+                <select name="stock_code" id="stock_taken_stock_id" required
+                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
                     <option value="">Pilih Barang</option>
                     @foreach ($stocks as $stock)
-                        <option value="{{ $stock->stock_id }}">
+                        <option value="{{ $stock->stock_code }}" @selected(old('stock_code') == $stock->stock_code)>
                             {{ $stock->stock_code }} - {{ $stock->stock_name }} (Stok: {{ $stock->stock_total }})
                         </option>
                     @endforeach
@@ -29,27 +29,22 @@
                 <label for="stock_taken_quantity" class="block text-sm font-medium text-slate-700 mb-1.5">
                     Jumlah <span class="text-red-500">*</span>
                 </label>
-                <input type="text" name="stock_taken_quantity" id="stock_taken_quantity"
-                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none number-input"
-                    placeholder="Masukkan jumlah">
-            </div>
-
-            <div class="mb-4">
-                <label for="stock_taken_price" class="block text-sm font-medium text-slate-700 mb-1.5">
-                    Harga
-                </label>
-                <input type="text" name="stock_taken_price" id="stock_taken_price"
-                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none price-input"
-                    placeholder="Masukkan harga (jika ada)">
+                <input type="number" name="quantity" id="stock_taken_quantity" min="1" step="1" required
+                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                    value="{{ old('quantity') }}" placeholder="Masukkan jumlah"
+                    @error('quantity') aria-invalid="true" aria-describedby="taken-quantity-error" @enderror>
+                @error('quantity')
+                    <p id="taken-quantity-error" role="alert" class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="mb-4">
                 <label for="stock_taken_description" class="block text-sm font-medium text-slate-700 mb-1.5">
-                    Deskripsi <span class="text-red-500">*</span>
+                    Deskripsi (opsional)
                 </label>
-                <textarea name="stock_taken_description" id="stock_taken_description"
-                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none resize-none"
-                    rows="3" placeholder="Masukkan deskripsi pengambilan"></textarea>
+                <textarea name="description" id="stock_taken_description"
+                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none resize-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
+                    rows="3" placeholder="Masukkan deskripsi pengambilan">{{ old('description') }}</textarea>
             </div>
 
             <div class="flex items-center gap-3 mt-6 pt-4 border-t border-slate-200">
@@ -77,6 +72,18 @@
 
         <form id="form-taken-report" action="{{ route('stock.taken.report') }}" method="POST">
             @csrf
+
+            <div class="mb-4">
+                <label for="taken_stock_category" class="block text-sm font-medium text-slate-700 mb-1.5">
+                    Kategori <span class="text-red-500">*</span>
+                </label>
+                <select name="stock_category" id="taken_stock_category" required
+                    class="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-200">
+                    @foreach ($categories as $categoryId => $categoryName)
+                        <option value="{{ $categoryId }}" @selected(old('stock_category', 'all') == $categoryId)>{{ $categoryName }}</option>
+                    @endforeach
+                </select>
+            </div>
 
             <div class="mb-4">
                 <label for="start_date" class="block text-sm font-medium text-slate-700 mb-1.5">Tanggal Mulai</label>

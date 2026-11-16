@@ -42,7 +42,7 @@
                             <td>Rp {{ number_format($item->stock_taken_price) }}</td>
                             <td>Rp {{ number_format($item->stock_taken_price * $item->stock_taken_quantity) }}</td>
                             <td>{{ $item->created_at }}</td>
-                            <td>{{ $item->user->username }}</td>
+                            <td>{{ $item->user?->username ?? 'Tidak diketahui' }}</td>
                             <td>{{ $item->stock_taken_description ?? '' }}</td>
                         </tr>
                         @php

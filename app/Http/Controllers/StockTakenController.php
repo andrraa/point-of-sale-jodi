@@ -15,6 +15,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -30,11 +32,12 @@ class StockTakenController
     public function index(Request $request): View|JsonResponse
     {
         if ($request->ajax()) {
-            $category = $request->input('category_id');
+            $category = $request->input('category_id', 'all');
 
             $takens = StockTaken::with(['stock', 'user', 'category'])
                 ->select([
                     'stock_taken_id',
+                    'stock_taken_stock_id',
                     'stock_taken_stock_code',
                     'stock_taken_stock_name',
                     'stock_taken_quantity',
@@ -42,18 +45,16 @@ class StockTakenController
                     'stock_taken_description',
                     'stock_taken_user_id',
                     'stock_taken_category_id',
-                    'created_at'
+                    'created_at',
                 ])
                 ->when(
                     $category !== 'all',
-                    fn($q)
-                    => $q->where('stock_taken_category_id', $category)
+                    fn ($q) => $q->where('stock_taken_category_id', $category)
                 );
 
             $totalStockAll = (clone $takens)->sum('stock_taken_quantity');
-            $totalStockPurchasePrice = (new StockTaken())
-                ->where('stock_taken_category_id', $request->category_id)
-                ->selectRaw('SUM(stock_taken_price * stock_taken_quantity) as total')
+            $totalStockPurchasePrice = (clone $takens)
+                ->select(DB::raw('COALESCE(SUM(stock_taken_price * stock_taken_quantity), 0) as total'))
                 ->value('total');
 
             return DataTables::of($takens)
@@ -61,22 +62,24 @@ class StockTakenController
                 ->escapeColumns()
                 ->with([
                     'total_stock_all' => $totalStockAll,
-                    'total_stock_purchase_price' => $totalStockPurchasePrice
+                    'total_stock_purchase_price' => $totalStockPurchasePrice,
                 ])
                 ->toJson();
         }
 
         $categories = Category::getItemCategories()->prepend('Semua Kategori', 'all');
+        $stocks = Stock::orderBy('stock_code')->get(['stock_code', 'stock_name', 'stock_total']);
 
         $validator = $this->validationService
-            ->generateValidation(StockTakenRequest::class, '#form-stock-taken');
+            ->generateValidation(StockTakenRequest::class, '#form-taken');
         $reportValidator = $this->validationService
-            ->generateValidation(StockTakenReportRequest::class, '#form-report');
+            ->generateValidation(StockTakenReportRequest::class, '#form-taken-report');
 
         return view('stock.taken.index', compact([
             'categories',
+            'stocks',
             'validator',
-            'reportValidator'
+            'reportValidator',
         ]));
     }
 
@@ -86,35 +89,39 @@ class StockTakenController
 
         $validated = $request->validated();
 
-        $stock = Stock::firstWhere('stock_code', $validated['stock_code']);
+        DB::transaction(function () use ($validated, $user) {
+            $stock = Stock::where('stock_code', $validated['stock_code'])->lockForUpdate()->firstOrFail();
 
-        $data = [
-            'stock_taken_stock_id' => $stock->stock_id,
-            'stock_taken_stock_code' => $stock->stock_code,
-            'stock_taken_stock_name' => $stock->stock_name,
-            'stock_taken_quantity' => $validated['quantity'],
-            'stock_taken_price' => $stock->stock_purchase_price,
-            'stock_taken_description' => $validated['description'],
-            'stock_taken_category_id' => $stock->stock_category_id,
-            'stock_taken_user_id' => $user->user_id
-        ];
+            if ($validated['quantity'] > $stock->stock_total) {
+                throw ValidationException::withMessages([
+                    'quantity' => 'Jumlah pengambilan melebihi stok yang tersedia.',
+                ]);
+            }
 
-        StockTaken::create($data);
+            StockTaken::create([
+                'stock_taken_stock_id' => $stock->stock_id,
+                'stock_taken_stock_code' => $stock->stock_code,
+                'stock_taken_stock_name' => $stock->stock_name,
+                'stock_taken_quantity' => $validated['quantity'],
+                'stock_taken_price' => $stock->stock_purchase_price,
+                'stock_taken_description' => $validated['description'] ?? null,
+                'stock_taken_category_id' => $stock->stock_category_id,
+                'stock_taken_user_id' => $user->user_id,
+            ]);
 
-        $stock->update([
-            'stock_total' => $stock->stock_total - $validated['quantity'],
-            'stock_out' => $stock->stock_out + $validated['quantity']
-        ]);
+            $stock->update([
+                'stock_total' => $stock->stock_total - $validated['quantity'],
+                'stock_out' => $stock->stock_out + $validated['quantity'],
+            ]);
 
-        $log = [
-            'stock_log_stock_id' => $stock->stock_id,
-            'stock_log_quantity' => $validated['quantity'],
-            'stock_log_description' => 'Pengambilan Stock',
-            'stock_log_status' => StockLog::OUT_STATUS,
-            'stock_log_user_id' => $user->user_id,
-        ];
-
-        StockLog::create($log);
+            StockLog::create([
+                'stock_log_stock_id' => $stock->stock_id,
+                'stock_log_quantity' => $validated['quantity'],
+                'stock_log_description' => 'Pengambilan Stock',
+                'stock_log_status' => StockLog::OUT_STATUS,
+                'stock_log_user_id' => $user->user_id,
+            ]);
+        });
 
         flash()->preset('create_success');
 
@@ -142,13 +149,12 @@ class StockTakenController
             ->get()
             ->groupBy('stock_taken_category_id');
 
-
         $pdf = Pdf::loadView(
             'stock.taken.report',
             compact(['data', 'startDate', 'endDate'])
         )
             ->setPaper('a4', 'landscape');
 
-        return $pdf->download("LAPORAN-PENGAMBILAN-STOK.pdf");
+        return $pdf->download('LAPORAN-PENGAMBILAN-STOK.pdf');
     }
 }

@@ -114,6 +114,7 @@
                     {
                         data: 'category.category_name',
                         name: 'category.category_name',
+                        defaultContent: 'Tidak diketahui',
                         class: 'tracking-wide !text-xs !text-slate-700'
                     },
                     {
@@ -140,11 +141,13 @@
                     {
                         data: 'user.full_name',
                         name: 'user.full_name',
+                        defaultContent: 'Tidak diketahui',
                         class: 'font-medium tracking-wide !text-xs !text-slate-700',
                     },
                     {
                         data: 'stock_taken_description',
                         name: 'stock_taken_description',
+                        defaultContent: '',
                         class: 'tracking-wide !text-xs !text-slate-700 line-clamp-1',
                     },
                 ],
@@ -184,6 +187,10 @@
             $('.taken-report-cancel').on('click', function() {
                 closeModal('#modal-taken-report');
             });
+
+            @if ($errors->hasAny(['stock_code', 'quantity', 'description']))
+                openModal('#modal-taken');
+            @endif
 
             function openModal(selector) {
                 $(selector).removeClass('hidden').addClass('flex');
