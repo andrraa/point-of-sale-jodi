@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SaleReportRequest;
 use App\Models\Category;
 use App\Models\Sale;
+use App\Models\Stock;
 use App\Models\StockLog;
 use App\Services\ValidationService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -101,41 +102,43 @@ class SaleController
     {
         abort_unless(request()->expectsJson(), 403);
 
-        $sale->load(['credit', 'details.stock']);
+        return DB::transaction(function () use ($sale) {
+            $sale = Sale::whereKey($sale->getKey())->lockForUpdate()->firstOrFail();
 
-        $user = Auth::user();
+            if ($sale->sales_status == Sale::CANCEL_STATUS) {
+                return response()->json(true);
+            }
 
-        DB::beginTransaction();
+            $sale->load(['credit', 'details']);
+            $user = Auth::user();
 
-        foreach ($sale->details as $detail) {
-            $stock = $detail->stock;
+            foreach ($sale->details as $detail) {
+                $stock = Stock::whereKey($detail->sale_detail_stock_id)->lockForUpdate()->firstOrFail();
 
-            $stockOut = $stock->stock_out - $detail->sale_detail_quantity;
+                $stock->update([
+                    'stock_total' => $stock->stock_total + $detail->sale_detail_quantity,
+                    'stock_out' => $stock->stock_out - $detail->sale_detail_quantity,
+                ]);
 
-            $stock->update([
-                'stock_out' => $stockOut
+                StockLog::create([
+                    'stock_log_stock_id' => $stock->stock_id,
+                    'stock_log_quantity' => $detail->sale_detail_quantity,
+                    'stock_log_description' => 'Penyesuaian karena penghapusan penjualan',
+                    'stock_log_status' => StockLog::IN_STATUS,
+                    'stock_log_user_id' => $user->user_id,
+                ]);
+            }
+
+            if ($credit = $sale->credit) {
+                $credit->delete();
+            }
+
+            $sale->update([
+                'sales_status' => Sale::CANCEL_STATUS
             ]);
 
-            StockLog::create([
-                'stock_log_stock_id' => $stock->stock_id,
-                'stock_log_quantity' => $detail->sale_detail_quantity,
-                'stock_log_description' => 'Penyesuaian karena penghapusan penjualan',
-                'stock_log_status' => StockLog::IN_STATUS,
-                'stock_log_user_id' => $user->user_id,
-            ]);
-        }
-
-        if ($credit = $sale->credit) {
-            $credit->delete();
-        }
-
-        $sale->update([
-            'sales_status' => Sale::CANCEL_STATUS
-        ]);
-
-        DB::commit();
-
-        return response()->json(true);
+            return response()->json(true);
+        });
     }
 
     public function detail(Sale $sale): View
