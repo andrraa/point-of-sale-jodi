@@ -51,6 +51,8 @@ Route::middleware('auth')->group(function () {
             ->name('sale.detail');
 
         // STOCK
+        Route::delete('stock/reset-all', [StockController::class, 'resetAll'])
+            ->name('stock.reset-all');
         Route::resource('stock', StockController::class)->except('show');
         Route::delete('stock/reset/{stock}', [StockController::class, 'reset'])
             ->name('stock.reset');

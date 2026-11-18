@@ -234,3 +234,49 @@ $(document).on("click", ".dt-delete", function (e) {
 // EXPORT THE WINDOW
 window.DataTables = DataTables;
 window.DataTablesAction = actions;
+
+// RESET ALL STOCK BUTTON
+$(document).on("click", ".js-reset-all-stock", function (e) {
+    e.preventDefault();
+
+    const button = $(this);
+    const url = button.data("url");
+    const selector = button.data("selector");
+
+    Swal.fire({
+        title: "Perhatian",
+        text: "Apakah anda yakin ingin mereset semua stok menjadi 0?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Reset",
+        cancelButtonText: "Batal",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: url,
+                method: "DELETE",
+                success: function (response) {
+                    if (response) {
+                        Swal.fire(
+                            "Berhasil!",
+                            "Semua stok berhasil direset menjadi 0.",
+                            "success"
+                        );
+                        if (selector) {
+                            $(selector).DataTable().ajax.reload(null, false);
+                        }
+                    } else {
+                        Swal.fire("Gagal!", "Semua stok gagal direset.", "error");
+                    }
+                },
+                error: function () {
+                    Swal.fire(
+                        "Gagal!",
+                        "Terjadi kesalahan saat mereset stok.",
+                        "error"
+                    );
+                },
+            });
+        }
+    });
+});

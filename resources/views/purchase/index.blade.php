@@ -21,6 +21,12 @@
             <i class="fa-solid fa-file text-xs"></i>
             Laporan Pembelian
         </button>
+
+        <button type="button" data-url="{{ route('stock.reset-all') }}"
+            class="js-reset-all-stock inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium tracking-wide border border-red-600 hover:bg-white hover:text-red-600 transition-all duration-200 cursor-pointer shadow-sm">
+            <i class="fa-solid fa-rotate-left text-xs"></i>
+            <span>Reset Stok</span>
+        </button>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm mb-4 p-5">

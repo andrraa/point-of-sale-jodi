@@ -209,6 +209,17 @@ class StockController
         return response()->json(true);
     }
 
+    public function resetAll(): JsonResponse
+    {
+        abort_unless(request()->expectsJson(), 403);
+
+        Stock::query()->update([
+            'stock_total' => 0,
+        ]);
+
+        return response()->json(true);
+    }
+
     public function report(Request $request)
     {
         $category = $request->input('stock_category');
