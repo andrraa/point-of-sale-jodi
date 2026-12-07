@@ -106,6 +106,12 @@ export const checkoutSchema = z.object({
   payPriorDebt: z.boolean().default(false),
 });
 
+export const stockTakenSchema = z.object({
+  productId: z.coerce.number().int().positive("Barang wajib dipilih"),
+  quantity: z.coerce.number().int().positive("Jumlah minimal 1"),
+  description: z.string().trim().max(300).optional().default(""),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type StoreSettingsInput = z.infer<typeof storeSettingsSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -116,3 +122,4 @@ export type SupplierInput = z.infer<typeof supplierSchema>;
 export type CustomerInput = z.infer<typeof customerSchema>;
 export type ProductInput = z.infer<typeof productSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+export type StockTakenInput = z.infer<typeof stockTakenSchema>;

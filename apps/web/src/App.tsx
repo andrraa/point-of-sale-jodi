@@ -3,8 +3,15 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppShell } from "./components/AppShell.js";
 import { SnackbarProvider } from "./components/m3/index.js";
 import { LoginPage } from "./features/auth/LoginPage.js";
+import { CustomersPage } from "./features/customers/CustomersPage.js";
+import { MasterDataPage } from "./features/master/MasterDataPage.js";
 import { PlaceholderPage } from "./features/placeholder/PlaceholderPage.js";
+import { ProductsPage } from "./features/products/ProductsPage.js";
+import { StockLogsPage } from "./features/stock-logs/StockLogsPage.js";
+import { StockTakensPage } from "./features/stock-takens/StockTakensPage.js";
 import { StoreSettingsPage } from "./features/store-settings/StoreSettingsPage.js";
+import { SuppliersPage } from "./features/suppliers/SuppliersPage.js";
+import { UsersPage } from "./features/users/UsersPage.js";
 import { AuthProvider, useAuth } from "./lib/auth.js";
 import { ThemeProvider } from "./lib/theme.js";
 
@@ -109,11 +116,7 @@ export function App() {
                   path="/products"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Stok Barang"
-                        phase="Phase 2"
-                        description="CRUD produk, 3 tier harga jual, rak, supplier default, dan reset stok tercatat."
-                      />
+                      <ProductsPage />
                     </RequireAdmin>
                   }
                 />
@@ -133,11 +136,7 @@ export function App() {
                   path="/stock-logs"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Riwayat Pergerakan Stok"
-                        phase="Phase 2"
-                        description="Log lengkap keluar/masuk barang dari penjualan, pembelian, pengambilan stok, dan reset."
-                      />
+                      <StockLogsPage />
                     </RequireAdmin>
                   }
                 />
@@ -145,11 +144,7 @@ export function App() {
                   path="/stock-takens"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Pengambilan Stok Internal"
-                        phase="Phase 2"
-                        description="Pencatatan pengambilan barang internal dengan validasi stok."
-                      />
+                      <StockTakensPage />
                     </RequireAdmin>
                   }
                 />
@@ -157,11 +152,7 @@ export function App() {
                   path="/customers"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Customer & Piutang"
-                        phase="Phase 2 & 4"
-                        description="Master customer, kategori tier harga, dan pelunasan piutang."
-                      />
+                      <CustomersPage />
                     </RequireAdmin>
                   }
                 />
@@ -169,11 +160,7 @@ export function App() {
                   path="/suppliers"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Master Supplier"
-                        phase="Phase 2"
-                        description="Satu master supplier terpadu untuk barang dan pembelian."
-                      />
+                      <SuppliersPage />
                     </RequireAdmin>
                   }
                 />
@@ -181,11 +168,7 @@ export function App() {
                   path="/master"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Kategori, Rak & Wilayah"
-                        phase="Phase 2"
-                        description="Pengelolaan kategori barang, kategori customer (level harga 1-3), rak, dan wilayah."
-                      />
+                      <MasterDataPage />
                     </RequireAdmin>
                   }
                 />
@@ -193,11 +176,7 @@ export function App() {
                   path="/users"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Manajemen Pengguna"
-                        phase="Phase 2"
-                        description="Kelola akun Admin dan Kasir, reset password, dan aktif/nonaktif akun."
-                      />
+                      <UsersPage />
                     </RequireAdmin>
                   }
                 />
