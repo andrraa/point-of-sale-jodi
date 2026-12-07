@@ -112,4 +112,25 @@ describe("auth and RBAC middleware", () => {
     );
     expect(receiptRes.status).toBe(404);
   });
+
+  it("blocks cashier from admin-only stock and purchase reports with 403", async () => {
+    const cashierDb = createFakeDb([
+      { id: 2, fullName: "Kasir Utama", username: "kasir", role: "cashier" },
+    ]);
+    const app = createApp({ dbFactory: () => ({ db: cashierDb, close: async () => {} }) });
+
+    const stockReport = await app.request(
+      "/api/reports/stocks",
+      { headers: { Cookie: "pos_session=valid-test-token" } },
+      testEnv,
+    );
+    expect(stockReport.status).toBe(403);
+
+    const purchaseReport = await app.request(
+      "/api/reports/purchases",
+      { headers: { Cookie: "pos_session=valid-test-token" } },
+      testEnv,
+    );
+    expect(purchaseReport.status).toBe(403);
+  });
 });

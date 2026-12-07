@@ -4,9 +4,11 @@ import { createDb, type Database } from "./db/client.js";
 import { authRoutes } from "./routes/auth.js";
 import { cashierRoutes } from "./routes/cashier.js";
 import { customersRoutes } from "./routes/customers.js";
+import { dashboardRoutes } from "./routes/dashboard.js";
 import { categoriesRoutes, regionsRoutes } from "./routes/master.js";
 import { productsRoutes } from "./routes/products.js";
 import { purchasesRoutes } from "./routes/purchases.js";
+import { reportsRoutes } from "./routes/reports.js";
 import { salesRoutes } from "./routes/sales.js";
 import { stockLogsRoutes } from "./routes/stock-logs.js";
 import { stockTakensRoutes } from "./routes/stock-takens.js";
@@ -49,8 +51,10 @@ export function createApp(options: CreateAppOptions = {}) {
       }
     })
     .route("/auth", authRoutes)
+    .route("/dashboard", dashboardRoutes)
     .route("/cashier", cashierRoutes)
     .route("/sales", salesRoutes)
+    .route("/reports", reportsRoutes)
     .route("/store-settings", storeSettingsRoutes)
     .route("/categories", categoriesRoutes)
     .route("/regions", regionsRoutes)

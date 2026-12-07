@@ -5,10 +5,11 @@ import { SnackbarProvider } from "./components/m3/index.js";
 import { LoginPage } from "./features/auth/LoginPage.js";
 import { CashierPage } from "./features/cashier/CashierPage.js";
 import { CustomersPage } from "./features/customers/CustomersPage.js";
+import { DashboardPage } from "./features/dashboard/DashboardPage.js";
 import { MasterDataPage } from "./features/master/MasterDataPage.js";
-import { PlaceholderPage } from "./features/placeholder/PlaceholderPage.js";
 import { ProductsPage } from "./features/products/ProductsPage.js";
 import { PurchasesPage } from "./features/purchases/PurchasesPage.js";
+import { ReportsPage } from "./features/reports/ReportsPage.js";
 import { SalesPage } from "./features/sales/SalesPage.js";
 import { StockLogsPage } from "./features/stock-logs/StockLogsPage.js";
 import { StockTakensPage } from "./features/stock-takens/StockTakensPage.js";
@@ -72,27 +73,9 @@ export function App() {
                   </RequireAuth>
                 }
               >
-                <Route
-                  path="/"
-                  element={
-                    <PlaceholderPage
-                      title="Dashboard Ringkasan Toko"
-                      phase="Phase 5"
-                      description="Ringkasan omzet harian, piutang belum lunas, stok menipis, dan 10 barang terlaris."
-                    />
-                  }
-                />
+                <Route path="/" element={<DashboardPage />} />
                 <Route path="/cashier" element={<CashierPage />} />
-                <Route
-                  path="/reports"
-                  element={
-                    <PlaceholderPage
-                      title="Laporan"
-                      phase="Phase 5"
-                      description="Laporan Penjualan Detail, Bulanan, Stok, Pembelian, dan Pengambilan Stok dengan print A4 dan download PDF."
-                    />
-                  }
-                />
+                <Route path="/reports" element={<ReportsPage />} />
 
                 <Route
                   path="/sales"
