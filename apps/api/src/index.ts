@@ -5,6 +5,7 @@ import { authRoutes } from "./routes/auth.js";
 import { customersRoutes } from "./routes/customers.js";
 import { categoriesRoutes, regionsRoutes } from "./routes/master.js";
 import { productsRoutes } from "./routes/products.js";
+import { purchasesRoutes } from "./routes/purchases.js";
 import { stockLogsRoutes } from "./routes/stock-logs.js";
 import { stockTakensRoutes } from "./routes/stock-takens.js";
 import { storeSettingsRoutes } from "./routes/store-settings.js";
@@ -53,6 +54,7 @@ export function createApp(options: CreateAppOptions = {}) {
     .route("/customers", customersRoutes)
     .route("/users", usersRoutes)
     .route("/products", productsRoutes)
+    .route("/purchases", purchasesRoutes)
     .route("/stock-logs", stockLogsRoutes)
     .route("/stock-takens", stockTakensRoutes);
 

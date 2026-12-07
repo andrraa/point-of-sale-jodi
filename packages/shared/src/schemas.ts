@@ -112,6 +112,25 @@ export const stockTakenSchema = z.object({
   description: z.string().trim().max(300).optional().default(""),
 });
 
+export const purchaseItemSchema = z.object({
+  productId: z.coerce.number().int().positive("Barang wajib dipilih"),
+  quantity: z.coerce.number().int().positive("Qty minimal 1"),
+  costPrice: z.coerce.number().int().min(0, "Harga beli tidak boleh negatif"),
+});
+
+export const createPurchaseSchema = z.object({
+  invoice: z.string().trim().min(1, "Nomor faktur wajib diisi").max(64),
+  supplierId: z.coerce.number().int().positive("Supplier wajib dipilih"),
+  regionId: z.coerce.number().int().positive().nullable().optional(),
+  description: z.string().trim().max(300).optional().default(""),
+  items: z.array(purchaseItemSchema).min(1, "Minimal 1 barang harus ditambahkan"),
+});
+
+export const updatePurchaseItemSchema = z.object({
+  quantity: z.coerce.number().int().positive("Qty minimal 1"),
+  costPrice: z.coerce.number().int().min(0, "Harga beli tidak boleh negatif"),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type StoreSettingsInput = z.infer<typeof storeSettingsSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -123,3 +142,5 @@ export type CustomerInput = z.infer<typeof customerSchema>;
 export type ProductInput = z.infer<typeof productSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type StockTakenInput = z.infer<typeof stockTakenSchema>;
+export type CreatePurchaseInput = z.infer<typeof createPurchaseSchema>;
+export type UpdatePurchaseItemInput = z.infer<typeof updatePurchaseItemSchema>;

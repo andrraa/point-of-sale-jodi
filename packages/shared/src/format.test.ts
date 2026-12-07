@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculateLineTotal, formatIdr } from "./format.js";
-import { categorySchema, checkoutSchema } from "./schemas.js";
+import { categorySchema, checkoutSchema, createPurchaseSchema } from "./schemas.js";
 
 describe("calculateLineTotal", () => {
   it("computes gross, discount, and net total without floating drift", () => {
@@ -40,5 +40,23 @@ describe("schemas", () => {
       paymentAmount: 0,
     });
     expect(result.success).toBe(false);
+  });
+
+  it("validates purchase creation payload", () => {
+    expect(
+      createPurchaseSchema.safeParse({
+        invoice: "PO-001",
+        supplierId: 1,
+        items: [{ productId: 10, quantity: 5, costPrice: 12000 }],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      createPurchaseSchema.safeParse({
+        invoice: "PO-001",
+        supplierId: 1,
+        items: [],
+      }).success,
+    ).toBe(false);
   });
 });

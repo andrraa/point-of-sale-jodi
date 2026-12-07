@@ -7,6 +7,7 @@ import { CustomersPage } from "./features/customers/CustomersPage.js";
 import { MasterDataPage } from "./features/master/MasterDataPage.js";
 import { PlaceholderPage } from "./features/placeholder/PlaceholderPage.js";
 import { ProductsPage } from "./features/products/ProductsPage.js";
+import { PurchasesPage } from "./features/purchases/PurchasesPage.js";
 import { StockLogsPage } from "./features/stock-logs/StockLogsPage.js";
 import { StockTakensPage } from "./features/stock-takens/StockTakensPage.js";
 import { StoreSettingsPage } from "./features/store-settings/StoreSettingsPage.js";
@@ -124,11 +125,7 @@ export function App() {
                   path="/purchases"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Pembelian"
-                        phase="Phase 3"
-                        description="Input faktur pembelian supplier dengan penambahan stok otomatis dan audit log."
-                      />
+                      <PurchasesPage />
                     </RequireAdmin>
                   }
                 />
