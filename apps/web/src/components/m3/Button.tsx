@@ -12,19 +12,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   filled:
-    "bg-primary text-on-primary hover:brightness-95 active:scale-[0.98] disabled:opacity-45",
+    "bg-primary text-on-primary shadow-xs hover:brightness-95 hover:shadow-sm active:scale-[0.97] disabled:opacity-45",
   tonal:
-    "bg-secondary-container text-on-secondary-container hover:brightness-95 active:scale-[0.98] disabled:opacity-45",
+    "bg-secondary-container text-on-secondary-container hover:brightness-95 active:scale-[0.97] disabled:opacity-45",
   outlined:
-    "border border-outline text-primary bg-transparent hover:bg-primary/8 active:bg-primary/12 disabled:opacity-45",
+    "border border-outline text-primary bg-transparent hover:bg-primary/8 active:bg-primary/14 active:scale-[0.97] disabled:opacity-45",
   text:
-    "text-primary bg-transparent hover:bg-primary/8 active:bg-primary/12 disabled:opacity-45",
+    "text-primary bg-transparent hover:bg-primary/8 active:bg-primary/14 active:scale-[0.97] disabled:opacity-45",
   danger:
-    "bg-error text-on-error hover:brightness-95 active:scale-[0.98] disabled:opacity-45",
+    "bg-error text-on-error shadow-xs hover:brightness-95 hover:shadow-sm active:scale-[0.97] disabled:opacity-45",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-9 px-4 text-xs gap-1.5",
+  sm: "h-9 px-3.5 text-xs gap-1.5",
   md: "h-10 px-5 text-sm gap-2",
   lg: "h-12 px-6 text-sm gap-2",
 };
@@ -44,7 +44,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center rounded-full font-medium tracking-[0.01em] transition-[background-color,transform,filter] duration-150 cursor-pointer disabled:cursor-not-allowed select-none ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium tracking-[0.01em] transition-[background-color,color,transform,filter,box-shadow] duration-150 m3-ease-standard cursor-pointer disabled:cursor-not-allowed select-none ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {loading ? (

@@ -70,6 +70,7 @@ export function CashierPage() {
   const [customerId, setCustomerId] = useState<number | null>(null);
   const [barcode, setBarcode] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [flashRow, setFlashRow] = useState<{ id: number; tick: number } | null>(null);
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -149,6 +150,7 @@ export function CashierPage() {
         }
         return [...prev, { product, quantity: 1, discountPercent: 0 }];
       });
+      setFlashRow((prev) => ({ id: product.id, tick: (prev?.tick ?? 0) + 1 }));
       playBeep("success");
     },
     [],
@@ -380,7 +382,16 @@ export function CashierPage() {
                     </tr>
                   ) : (
                     cartLines.map((line) => (
-                      <tr key={line.product.id} className="hover:bg-surface-container-low/60">
+                      <tr
+                        key={
+                          flashRow?.id === line.product.id
+                            ? `${line.product.id}-${flashRow.tick}`
+                            : line.product.id
+                        }
+                        className={`hover:bg-surface-container-low/60 transition-colors duration-150 ${
+                          flashRow?.id === line.product.id ? "m3-row-flash" : ""
+                        }`}
+                      >
                         <td className="px-4 py-3">
                           <p className="font-medium text-on-surface">{line.product.name}</p>
                           <p className="font-mono text-xs text-on-surface-variant">
