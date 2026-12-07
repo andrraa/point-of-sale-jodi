@@ -3,11 +3,13 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { AppShell } from "./components/AppShell.js";
 import { SnackbarProvider } from "./components/m3/index.js";
 import { LoginPage } from "./features/auth/LoginPage.js";
+import { CashierPage } from "./features/cashier/CashierPage.js";
 import { CustomersPage } from "./features/customers/CustomersPage.js";
 import { MasterDataPage } from "./features/master/MasterDataPage.js";
 import { PlaceholderPage } from "./features/placeholder/PlaceholderPage.js";
 import { ProductsPage } from "./features/products/ProductsPage.js";
 import { PurchasesPage } from "./features/purchases/PurchasesPage.js";
+import { SalesPage } from "./features/sales/SalesPage.js";
 import { StockLogsPage } from "./features/stock-logs/StockLogsPage.js";
 import { StockTakensPage } from "./features/stock-takens/StockTakensPage.js";
 import { StoreSettingsPage } from "./features/store-settings/StoreSettingsPage.js";
@@ -80,16 +82,7 @@ export function App() {
                     />
                   }
                 />
-                <Route
-                  path="/cashier"
-                  element={
-                    <PlaceholderPage
-                      title="Kasir POS"
-                      phase="Phase 4"
-                      description="Layar kasir keyboard-driven (F1-F6), scan barcode HID, 3 tier harga otomatis, dan cetak struk thermal."
-                    />
-                  }
-                />
+                <Route path="/cashier" element={<CashierPage />} />
                 <Route
                   path="/reports"
                   element={
@@ -105,11 +98,7 @@ export function App() {
                   path="/sales"
                   element={
                     <RequireAdmin>
-                      <PlaceholderPage
-                        title="Riwayat Penjualan"
-                        phase="Phase 4"
-                        description="Daftar penjualan, cetak ulang struk, ubah qty item, dan pembatalan transaksi atomik."
-                      />
+                      <SalesPage />
                     </RequireAdmin>
                   }
                 />

@@ -162,5 +162,12 @@
   body {
     background: #ffffff !important;
     color: #000000 !important;
+    margin: 0 !important;
+  }
+  .print-receipt-root {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    z-index: 9999;
   }
 }

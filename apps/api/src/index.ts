@@ -2,10 +2,12 @@ import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { createDb, type Database } from "./db/client.js";
 import { authRoutes } from "./routes/auth.js";
+import { cashierRoutes } from "./routes/cashier.js";
 import { customersRoutes } from "./routes/customers.js";
 import { categoriesRoutes, regionsRoutes } from "./routes/master.js";
 import { productsRoutes } from "./routes/products.js";
 import { purchasesRoutes } from "./routes/purchases.js";
+import { salesRoutes } from "./routes/sales.js";
 import { stockLogsRoutes } from "./routes/stock-logs.js";
 import { stockTakensRoutes } from "./routes/stock-takens.js";
 import { storeSettingsRoutes } from "./routes/store-settings.js";
@@ -47,6 +49,8 @@ export function createApp(options: CreateAppOptions = {}) {
       }
     })
     .route("/auth", authRoutes)
+    .route("/cashier", cashierRoutes)
+    .route("/sales", salesRoutes)
     .route("/store-settings", storeSettingsRoutes)
     .route("/categories", categoriesRoutes)
     .route("/regions", regionsRoutes)

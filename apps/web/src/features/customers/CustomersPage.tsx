@@ -1,6 +1,6 @@
-import { formatIdr } from "@pos/shared";
+import { formatDateTimeJakarta, formatIdr } from "@pos/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { CheckCircle2, Pencil, Plus, Search, Trash2, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import {
   Badge,
@@ -37,6 +37,17 @@ interface LookupOption {
   priceLevel?: number | null;
 }
 
+interface CreditRow {
+  id: number;
+  invoice: string;
+  totalPurchase: number;
+  totalPaid: number;
+  remainingDebt: number;
+  status: "unpaid" | "paid";
+  createdAt: string;
+  paidAt: string | null;
+}
+
 const EMPTY_FORM = {
   categoryId: "",
   regionId: "",
@@ -58,6 +69,27 @@ export function CustomersPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
+  const [creditsCustomer, setCreditsCustomer] = useState<CustomerRow | null>(null);
+
+  const creditsQuery = useQuery<{ item: CustomerRow; credits: CreditRow[] }>({
+    queryKey: ["customer-credits", creditsCustomer?.id],
+    queryFn: () => apiFetch(`/api/customers/${creditsCustomer!.id}`),
+    enabled: Boolean(creditsCustomer),
+  });
+
+  const payCreditMutation = useMutation({
+    mutationFn: ({ customerId, creditId }: { customerId: number; creditId: number }) =>
+      apiFetch(`/api/customers/${customerId}/credits/${creditId}/pay`, { method: "POST" }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["customer-credits", creditsCustomer?.id] });
+      await queryClient.invalidateQueries({ queryKey: ["customers"] });
+      await queryClient.invalidateQueries({ queryKey: ["sales"] });
+      showSnackbar("Piutang berhasil dilunasi.");
+    },
+    onError: (err) => {
+      showSnackbar(err instanceof ApiError ? err.message : "Gagal melunasi piutang.", "error");
+    },
+  });
 
   const listQuery = useQuery<{ items: CustomerRow[]; total: number }>({
     queryKey: ["customers", page, search],
@@ -209,6 +241,16 @@ export function CustomersPage() {
             align: "right",
             render: (r) => (
               <div className="inline-flex gap-1">
+                {!r.isWalkIn ? (
+                  <Button
+                    variant="text"
+                    size="sm"
+                    onClick={() => setCreditsCustomer(r)}
+                    icon={<Wallet className="h-3.5 w-3.5" />}
+                  >
+                    Piutang
+                  </Button>
+                ) : null}
                 <Button variant="text" size="sm" onClick={() => openEdit(r)} icon={<Pencil className="h-3.5 w-3.5" />}>
                   Ubah
                 </Button>
@@ -306,6 +348,62 @@ export function CustomersPage() {
         title="Hapus Customer?"
         description={`Customer "${deleteTarget?.name ?? ""}" akan dihapus dari daftar aktif.`}
       />
+
+      <Dialog
+        open={Boolean(creditsCustomer)}
+        onClose={() => setCreditsCustomer(null)}
+        title={`Daftar Piutang - ${creditsCustomer?.name ?? ""}`}
+        maxWidthClass="max-w-2xl"
+      >
+        {creditsQuery.isLoading ? (
+          <div className="h-28 rounded-xl bg-surface-container animate-pulse" />
+        ) : (creditsQuery.data?.credits ?? []).length === 0 ? (
+          <p className="text-sm text-on-surface-variant">Belum ada riwayat piutang untuk customer ini.</p>
+        ) : (
+          <div className="space-y-2.5">
+            {(creditsQuery.data?.credits ?? []).map((cr) => (
+              <div
+                key={cr.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low p-3.5 text-sm"
+              >
+                <div>
+                  <p className="font-mono font-medium">{cr.invoice}</p>
+                  <p className="text-xs text-on-surface-variant">
+                    {formatDateTimeJakarta(cr.createdAt)} &middot; Total Belanja:{" "}
+                    {formatIdr(cr.totalPurchase)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  {cr.status === "paid" ? (
+                    <Badge tone="success">Lunas</Badge>
+                  ) : (
+                    <>
+                      <span className="font-medium text-warning tabular-nums">
+                        Sisa {formatIdr(cr.remainingDebt)}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="tonal"
+                        loading={payCreditMutation.isPending}
+                        icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                        onClick={() =>
+                          creditsCustomer &&
+                          payCreditMutation.mutate({
+                            customerId: creditsCustomer.id,
+                            creditId: cr.id,
+                          })
+                        }
+                      >
+                        Lunasi
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }

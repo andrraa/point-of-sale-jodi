@@ -76,4 +76,40 @@ describe("auth and RBAC middleware", () => {
     );
     expect(res.status).toBe(403);
   });
+
+  it("blocks cashier from admin sales list (403) but allows receipt endpoint (not 403)", async () => {
+    let callCount = 0;
+    const chain = {
+      from: () => chain,
+      innerJoin: () => chain,
+      where: () => chain,
+      limit: () => {
+        callCount += 1;
+        // First query is session auth (returns cashier), subsequent query returns empty sale (404)
+        if (callCount === 1) {
+          return Promise.resolve([
+            { id: 2, fullName: "Kasir Utama", username: "kasir", role: "cashier" },
+          ]);
+        }
+        return Promise.resolve([]);
+      },
+    };
+    const db = { select: () => chain } as unknown as Database;
+    const app = createApp({ dbFactory: () => ({ db, close: async () => {} }) });
+
+    const listRes = await app.request(
+      "/api/sales",
+      { headers: { Cookie: "pos_session=valid-test-token" } },
+      testEnv,
+    );
+    expect(listRes.status).toBe(403);
+
+    callCount = 0;
+    const receiptRes = await app.request(
+      "/api/sales/999/receipt",
+      { headers: { Cookie: "pos_session=valid-test-token" } },
+      testEnv,
+    );
+    expect(receiptRes.status).toBe(404);
+  });
 });

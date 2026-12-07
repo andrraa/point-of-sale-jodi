@@ -2,7 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import { customerSchema, paginationQuerySchema } from "@pos/shared";
 import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
-import { categories, customerCredits, customers, regions } from "../db/schema.js";
+import { categories, customerCredits, customers, regions, sales } from "../db/schema.js";
 import { parsePositiveId } from "../lib/db-errors.js";
 import { requireAdmin, requireAuth } from "../middleware/auth.js";
 import type { AppEnv } from "../types.js";
@@ -163,5 +163,57 @@ export const customersRoutes = new Hono<AppEnv>()
       .set({ deletedAt: new Date(), updatedAt: new Date() })
       .where(eq(customers.id, id));
 
+    return c.json({ ok: true });
+  })
+  .post("/:id/credits/:creditId/pay", async (c) => {
+    const customerId = parsePositiveId(c.req.param("id"));
+    const creditId = parsePositiveId(c.req.param("creditId"));
+    if (!customerId || !creditId) return c.json({ error: "ID tidak valid." }, 400);
+
+    const db = c.get("db");
+    const user = c.get("user")!;
+
+    const outcome = await db.transaction(async (tx) => {
+      const [credit] = await tx
+        .select()
+        .from(customerCredits)
+        .where(
+          and(
+            eq(customerCredits.id, creditId),
+            eq(customerCredits.customerId, customerId),
+          ),
+        )
+        .for("update")
+        .limit(1);
+
+      if (!credit) return { error: "Data piutang tidak ditemukan.", status: 404 as const };
+      if (credit.status === "paid") {
+        return { error: "Piutang ini sudah berstatus lunas.", status: 400 as const };
+      }
+
+      const now = new Date();
+      await tx
+        .update(customerCredits)
+        .set({
+          totalPaid: credit.totalPurchase,
+          remainingDebt: 0,
+          status: "paid",
+          paidAt: now,
+          paidByUserId: user.id,
+          updatedAt: now,
+        })
+        .where(eq(customerCredits.id, credit.id));
+
+      await tx
+        .update(sales)
+        .set({ status: "paid", totalDebt: 0, updatedAt: now })
+        .where(eq(sales.id, credit.saleId));
+
+      return { ok: true, status: 200 as const };
+    });
+
+    if ("error" in outcome) {
+      return c.json({ error: outcome.error }, outcome.status);
+    }
     return c.json({ ok: true });
   });
